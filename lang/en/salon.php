@@ -20,7 +20,7 @@ return [
 
     'modules' => [
         'booking' => 'Online booking', 'pos' => 'Point of sale', 'shop' => 'Online shop', 'marketing' => 'Marketing & CRM',
-        'ai_studio' => 'AI Beauty Studio', 'website' => 'Luxury website', 'loyalty' => 'Loyalty & referrals',
+        'ai_studio' => 'AI Beauty Studio', 'website' => 'Luxury website', 'loyalty' => 'Loyalty & referrals', 'stamp_cards' => 'Digital stamp cards',
     ],
 
     'billing' => [

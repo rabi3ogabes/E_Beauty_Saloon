@@ -60,6 +60,12 @@ class Subscription extends Model
     }
 
     /** Fraction (0..1) of the current cycle still unused — used for proration. */
+    /** Modules the platform gave this salon for free: kept on renewals and plan changes, never priced. */
+    public function complimentaryModules(): array
+    {
+        return array_values(array_unique(array_map('strval', (array) data_get($this->price_snapshot, 'complimentary_modules', []))));
+    }
+
     public function remainingFraction(): float
     {
         if (! $this->starts_at || ! $this->ends_at || $this->ends_at->isPast()) {

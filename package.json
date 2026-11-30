@@ -11,6 +11,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "alpinejs": "^3.17.5",
         "concurrently": "^10.0.3",
+        "jsqr": "1.4.0",
         "laravel-vite-plugin": "^3.1",
         "leaflet": "^1.9.4",
         "tailwindcss": "^4.3.5",

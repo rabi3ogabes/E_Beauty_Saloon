@@ -146,6 +146,18 @@
                                     {{ __('pos.client.wallet') }} {{ money((int) $client->wallet_balance, $cur) }} ·
                                     {{ __('pos.client.points', ['points' => $client->loyalty_points, 'value' => money(app(\App\Domain\Loyalty\Actions\LoyaltyLedger::class)->valueOf((int) $client->loyalty_points), $cur)]) }}
                                 </div>
+                                @foreach ($this->stampCards as $sc)
+                                    <div class="pos-stampcard" wire:key="pos-stamp-{{ $sc->id }}">
+                                        <span class="pos-muted"><x-filament::icon icon="heroicon-o-ticket" style="width: 14px; height: 14px; display: inline; vertical-align: -2px" />
+                                            {{ $sc->program->getTranslation('name', app()->getLocale(), false) ?: $sc->program->getTranslation('name', 'en', false) }}
+                                            · <strong dir="ltr">{{ $sc->stamps }}/{{ $sc->program->stamps_required }}</strong></span>
+                                        @foreach ($sc->rewards as $rw)
+                                            <button type="button" class="pos-tag is-success" wire:click="redeemStampReward({{ $rw->id }})" wire:confirm="{{ __('pos.stamps.confirm') }}" wire:key="pos-rw-{{ $rw->id }}">
+                                                ✦ {{ $rw->getTranslation('label', app()->getLocale(), false) ?: $rw->getTranslation('label', 'en', false) }} · {{ __('pos.stamps.redeem') }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endforeach
                             </div>
                             @unless ($bookingId)
                                 <button type="button" class="pos-icon-btn" wire:click="clearClient" aria-label="{{ __('pos.client.remove') }}"><x-filament::icon icon="heroicon-o-x-mark" /></button>
@@ -440,6 +452,11 @@
                                 <p class="pos-eyebrow" style="margin-top: 8px">{{ __('pos.receipt.done') }} · <span dir="ltr">{{ $sale->number }}</span></p>
                                 <p class="pos-display" style="font-size: 2.4rem; margin: 4px 0">{{ money((int) $sale->total, $cur) }}</p>
                                 @if ($sale->change_due > 0)<div class="pos-change" style="margin: 8px 0">{{ __('pos.pay.change') }} · {{ money((int) $sale->change_due, $cur) }}</div>@endif
+                                @foreach ($this->saleStamps as $ev)
+                                    <div class="pos-stamp-earned">
+                                        ✦ {{ trans_choice('pos.stamps.earned', $ev->qty, ['count' => $ev->qty, 'card' => $ev->card->program->getTranslation('name', app()->getLocale(), false) ?: $ev->card->program->getTranslation('name', 'en', false), 'progress' => $ev->card->stamps.'/'.$ev->card->program->stamps_required]) }}
+                                    </div>
+                                @endforeach
                             </div>
                             <div class="pos-stack" style="margin-top: 16px">
                                 <div class="pos-two">

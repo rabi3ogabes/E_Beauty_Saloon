@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/pos.css',
                 'resources/js/pos-offline.js',
                 'resources/js/atelier-engine.js',
+                'resources/js/qr-scan.js',
             ],
             refresh: true,
         }),

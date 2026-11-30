@@ -19,6 +19,7 @@ use App\Domain\POS\Models\Shift;
 use App\Domain\POS\Support\PosApprovals;
 use App\Domain\POS\Support\SellableRegistry;
 use App\Domain\POS\Support\TicketCalculator;
+use App\Domain\StampCards\Actions\AwardVisitStamps;
 use App\Domain\Team\Models\CommissionRule;
 use App\Models\User;
 use App\Support\Exceptions\DomainException;
@@ -200,6 +201,11 @@ class CompleteSale
                     'lifetime_value' => $locked->lifetime_value + $calc['total'] - $calc['tips'],
                     'last_visit_at' => $locked->last_visit_at && $locked->last_visit_at->greaterThan($createdAt) ? $locked->last_visit_at : $createdAt,
                 ])->save();
+            }
+
+            // 10. Digital stamp cards: one stamp per visit (per programme rules), keyed by the booking when there is one.
+            if ($client) {
+                app(AwardVisitStamps::class)->forSale($sale, $cashier);
             }
 
             if ($conflicts) {
