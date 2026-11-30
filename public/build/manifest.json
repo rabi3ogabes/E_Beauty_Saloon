@@ -42,7 +42,7 @@
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D4i1H138.css",
+    "file": "assets/app-C8oaqEyX.css",
     "name": "app",
     "names": [
       "app.css"
@@ -51,7 +51,7 @@
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-CFF0T6I0.css",
+    "file": "assets/theme-CmkZyO02.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -60,7 +60,7 @@
     "isEntry": true
   },
   "resources/css/pos.css": {
-    "file": "assets/pos-Dx1dMcnk.css",
+    "file": "assets/pos-CO2p24pn.css",
     "name": "pos",
     "names": [
       "pos.css"
@@ -98,6 +98,15 @@
     "name": "pos-offline",
     "src": "resources/js/pos-offline.js",
     "isEntry": true
+  },
+  "resources/js/qr-scan.js": {
+    "file": "assets/qr-scan-DhypgUKQ.js",
+    "name": "qr-scan",
+    "src": "resources/js/qr-scan.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js"
+    ]
   },
   "resources/js/shop.js": {
     "file": "assets/shop-CxxdlZTg.js",

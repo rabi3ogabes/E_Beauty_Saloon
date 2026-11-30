@@ -141,3 +141,23 @@ Append-only log. Newest last.
 - Tracking runtime/models are self-hosted on the public disk by `studio:install-atelier` (deploy hook, idempotent,
   never fails a deploy) and referenced with same-origin paths (salons run on their own domains); CDN fallback.
 - Vite entry chunks drop exports, so the engine publishes `window.LuxeAtelier`.
+
+## 2026-11-30 — Digital stamp cards (module `stamp_cards`)
+- **Admin services slide-over**: clicking a salon in /admin/tenants opens a left slide-over listing every module
+  (included / add-on / complimentary / pending / off). Add (prorated invoice preview) or add free, remove, and jump to
+  the salon's stamp cards. Complimentary modules live in `subscriptions.price_snapshot.complimentary_modules`, are
+  never billed by `ChangeSubscription`/`RenewSubscription`, and survive plan changes.
+- **Ledger, not a counter**: `stamp_events` is append-only with a unique `idempotency_key`; `StampLedger` locks the
+  card row, applies milestones and the full-card reward (carrying extra stamps over), bumps `version`, and fires
+  `StampCardChanged` after commit. A visit stamps once (`visit:{program}:booking:{id}` or `sale:{id}`), so a POS sale
+  and its booking never double-stamp; refunds/voids reverse.
+- **One card renderer**: `CardPresenter` + `<x-stamp-card>` drive the public card, designer preview, dashboard, desk
+  and POS; `StripRenderer` (GD, 3× supersampled) draws the same grid for Apple strip / Google hero images. 25 built-in
+  SVG icons + PNG masks; owners can also upload their own stamp images. `CardDesign::normalize` whitelists everything
+  (hex colours, enum layouts, `stamp-cards/` paths only).
+- **Client card** at `/card/{40-char token}` (noindex, no-store), polling `/v` to refresh after a stamp; the printed
+  code (`XXXX-XXXX`, no ambiguous characters) and QR both work at the desk scanner (BarcodeDetector → jsQR).
+- **Wallets are platform-wide and off until configured** (`wallet_settings`, secrets encrypted): Apple `.pkpass`
+  signed with the Pass Type ID certificate + WWDR (detached PKCS#7), PassKit web service on each salon's domain at
+  `/wallet/v1` (CSRF-exempt, authenticated by the pass token), APNs push on change; Google Wallet save-JWT (class per
+  program, object per card) and PATCH updates via service-account OAuth. Design edits refresh every installed card.

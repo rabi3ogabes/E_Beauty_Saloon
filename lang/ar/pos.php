@@ -316,4 +316,9 @@ return [
         'booking_unavailable' => 'هذا الحجز لم يعد مفتوحاً.',
         'receipt_destination' => 'أدخلي بريداً إلكترونياً أو رقم هاتف.',
     ],
+    'stamps' => [
+        'redeem' => 'استخدام الآن', 'confirm' => 'تأكيد استخدام هذه المكافأة الآن؟ ثم طبّقيها على الفاتورة.',
+        'redeemed' => 'تم استخدام المكافأة: :reward', 'redeemed_hint' => 'طبّقيها على الفاتورة (مثل خصم 100% على تلك الخدمة).',
+        'earned' => '+:count ختم · :card :progress|+:count أختام · :card :progress',
+    ],
 ];

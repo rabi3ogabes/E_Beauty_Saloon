@@ -177,3 +177,8 @@ select.pos-input { padding-inline-end: 32px; }
 /* Utility `hidden` must win over the component display rules above (Livewire's wire:loading sets an inline display). */
 .pos-shell .hidden { display: none; }
 .pos-keypad button.pos-gold { background: var(--luxe-gold, #c8a96a); color: #1c1a17; border-color: var(--luxe-gold, #c8a96a); }
+
+/* Stamp cards in the ticket and on the receipt */
+.pos-stampcard { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.pos-stampcard .pos-tag { cursor: pointer; border: 0; }
+.pos-stamp-earned { display: inline-block; margin: 6px 0 0; padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; background: color-mix(in srgb, var(--luxe-gold, #c8a96a) 18%, transparent); color: var(--luxe-gold-dark, #a88b4f); }

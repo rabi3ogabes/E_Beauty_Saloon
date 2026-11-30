@@ -20,7 +20,7 @@ class RenewSubscription
 
         $quote = $this->calculator->handle(
             $subscription->plan, $subscription->cycle_months, $subscription->branches_count,
-            array_values(array_diff($subscription->modules, $subscription->plan->included_modules ?? [])),
+            array_values(array_diff($subscription->modules, $subscription->plan->included_modules ?? [], $subscription->complimentaryModules())),
             $subscription->coupon?->applies_to === 'forever' ? $subscription->coupon : null,
             (float) config('salon.defaults.tax_percent'),
             isFirstCycle: false,

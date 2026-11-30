@@ -316,4 +316,9 @@ return [
         'booking_unavailable' => 'This booking is no longer open.',
         'receipt_destination' => 'Enter an email address or phone number.',
     ],
+    'stamps' => [
+        'redeem' => 'Use now', 'confirm' => 'Mark this reward as used now? Then apply it to the ticket.',
+        'redeemed' => 'Reward used: :reward', 'redeemed_hint' => 'Apply it to the ticket (e.g. a 100% discount on that service).',
+        'earned' => '+:count stamp · :card :progress|+:count stamps · :card :progress',
+    ],
 ];

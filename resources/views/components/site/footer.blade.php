@@ -31,6 +31,7 @@
                 @if ($t?->hasModule('shop'))<li><a href="{{ url('/shop') }}" class="hover:text-gold-dark">{{ __('site.nav.shop') }}</a></li>@endif
                 @if ($t?->hasModule('ai_studio'))<li><a href="{{ url('/studio') }}" class="hover:text-gold-dark">{{ __('site.nav.studio') }}</a></li>@endif
                 <li><a href="{{ url('/gift-cards') }}" class="hover:text-gold-dark">{{ __('site.nav.gift_cards') }}</a></li>
+                @if ($t?->hasModule('stamp_cards'))<li><a href="{{ url('/cards') }}" class="hover:text-gold-dark">{{ __('stamps.site.index_title') }}</a></li>@endif
                 <li><a href="{{ url('/account') }}" class="hover:text-gold-dark">{{ __('site.nav.account') }}</a></li>
             </ul>
         </div>

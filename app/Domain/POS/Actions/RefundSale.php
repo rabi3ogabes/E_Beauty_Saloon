@@ -13,6 +13,7 @@ use App\Domain\POS\Models\Commission;
 use App\Domain\POS\Models\Sale;
 use App\Domain\POS\Models\SaleRefund;
 use App\Domain\POS\Models\Shift;
+use App\Domain\StampCards\Actions\AwardVisitStamps;
 use App\Models\User;
 use App\Support\Exceptions\DomainException;
 use Illuminate\Support\Facades\DB;
@@ -148,6 +149,11 @@ class RefundSale
                 if ($earned > 0 && (int) $sale->total > 0) {
                     app(LoyaltyLedger::class)->reverse($client, (int) floor($earned * $amount / (int) $sale->total), $sale, "sale-reverse:{$refund->id}");
                 }
+            }
+
+            // Stamp cards: a voided or fully refunded visit gives its stamps back.
+            if ($kind === 'void' || $fully) {
+                app(AwardVisitStamps::class)->reverseSale($sale, $user);
             }
 
             activity()->performedOn($sale)->causedBy($user)->withProperties([

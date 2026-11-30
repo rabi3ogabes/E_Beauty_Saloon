@@ -11,6 +11,7 @@ use App\Domain\Tenancy\Models\Tenant;
 use App\Filament\Admin\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Admin\Resources\Tenants\Pages\ListTenants;
+use App\Filament\Admin\Resources\Tenants\Pages\ManageStampCards;
 use App\Filament\Admin\Resources\Tenants\Pages\ViewTenant;
 use App\Filament\Admin\Resources\Tenants\RelationManagers\DomainsRelationManager;
 use App\Filament\Admin\Resources\Tenants\RelationManagers\InvoicesRelationManager;
@@ -30,6 +31,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\SlideOverPosition;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -161,13 +164,38 @@ class TenantResource extends Resource
                         ? $query->whereHas('subscriptions', fn ($s) => $s->where('plan_id', $data['plan_id'])->whereIn('status', ['active', 'trialing', 'grace', 'past_due']))
                         : $query),
             ])
+            // Clicking a salon opens its services panel (side window) — add, remove and configure modules there.
+            ->recordUrl(null)
+            ->recordAction('services')
             ->recordActions([
+                static::servicesAction(),
                 static::impersonateAction(),
                 ViewAction::make(),
                 ActionGroup::make(static::lifecycleActions()),
             ])
             ->emptyStateHeading(__('admin.tenant.empty'))
             ->emptyStateDescription(__('admin.tenant.empty_body'));
+    }
+
+    /** Side panel with every service (module) of the salon. */
+    public static function servicesAction(): Action
+    {
+        return Action::make('services')
+            ->label(__('admin.services.action'))
+            ->icon(Heroicon::OutlinedSquares2x2)
+            ->color('gray')
+            ->slideOver()
+            ->slideOverPosition(SlideOverPosition::Start)
+            ->modalWidth(Width::ExtraLarge)
+            ->modalHeading(fn (Tenant $record) => $record->name)
+            ->modalDescription(__('admin.services.heading'))
+            ->modalIcon(Heroicon::OutlinedBuildingStorefront)
+            ->modalContent(fn (Tenant $record) => view('filament.admin.tenant-services-host', ['tenantId' => $record->id]))
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel(__('admin.services.close'))
+            ->extraModalFooterActions(fn (Tenant $record) => [
+                Action::make('openSalon')->label(__('admin.tenant.overview'))->color('gray')->url(static::getUrl('view', ['record' => $record])),
+            ]);
     }
 
     public static function impersonateAction(): Action
@@ -274,6 +302,7 @@ class TenantResource extends Resource
             'create' => CreateTenant::route('/create'),
             'view' => ViewTenant::route('/{record}'),
             'edit' => EditTenant::route('/{record}/edit'),
+            'stamp-cards' => ManageStampCards::route('/{record}/stamp-cards/{program?}'),
         ];
     }
 

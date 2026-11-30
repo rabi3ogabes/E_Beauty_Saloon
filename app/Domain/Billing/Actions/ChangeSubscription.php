@@ -21,7 +21,9 @@ class ChangeSubscription
     public function preview(Subscription $subscription, Plan $plan, int $branches, array $extraModules): array
     {
         $old = (int) ($subscription->price_snapshot['total'] ?? 0);
-        $quote = $this->calculator->handle($plan, $subscription->cycle_months, $branches, $extraModules, null, (float) ($subscription->price_snapshot['tax_percent'] ?? 0), isFirstCycle: false);
+        // Complimentary modules stay free: they are kept but never priced.
+        $priced = array_values(array_diff($extraModules, $subscription->complimentaryModules()));
+        $quote = $this->calculator->handle($plan, $subscription->cycle_months, $branches, $priced, null, (float) ($subscription->price_snapshot['tax_percent'] ?? 0), isFirstCycle: false);
         $fraction = $subscription->remainingFraction();
 
         return [
@@ -34,7 +36,9 @@ class ChangeSubscription
     public function handle(Subscription $subscription, Plan $plan, int $branches, array $extraModules): ?Invoice
     {
         ['quote' => $quote, 'prorated' => $prorated] = $this->preview($subscription, $plan, $branches, $extraModules);
-        $change = ['plan_id' => $plan->id, 'branches_count' => $quote->branches, 'modules' => $quote->modules, 'price_snapshot' => $quote->toArray()];
+        $complimentary = array_values(array_intersect($subscription->complimentaryModules(), $extraModules));
+        $change = ['plan_id' => $plan->id, 'branches_count' => $quote->branches, 'modules' => array_values(array_unique(array_merge($quote->modules, $complimentary))),
+            'price_snapshot' => $quote->toArray() + ['complimentary_modules' => $complimentary]];
 
         if ($prorated <= 0) {
             $credit = abs($prorated);

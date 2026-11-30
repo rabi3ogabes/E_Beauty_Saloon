@@ -26,6 +26,7 @@ class PlatformSeeder extends Seeder
             'marketing' => ['Marketing & CRM', 'التسويق وإدارة العملاء', 'WhatsApp, SMS and email campaigns, automations and segments.', 'حملات واتساب ورسائل وبريد وأتمتة وشرائح عملاء.', 14900],
             'ai_studio' => ['AI Beauty Studio', 'استوديو الجمال الذكي', 'Clients preview hair, lashes, lips and nails — then book the look.', 'تجرب العميلة الشعر والرموش والشفاه والأظافر ثم تحجز الإطلالة.', 19900],
             'website' => ['Luxury website', 'موقع فاخر', 'A beautiful bilingual website on your own domain.', 'موقع ثنائي اللغة أنيق على نطاقك الخاص.', 4900],
+            'stamp_cards' => ['Digital stamp cards', 'بطاقات الأختام الرقمية', 'Branded loyalty cards in Apple & Google Wallet: a stamp every visit, a reward that brings clients back.', 'بطاقات ولاء بهوية الصالون في محفظة آبل وجوجل: ختم مع كل زيارة ومكافأة تعيد العميلات.', 4900],
             'loyalty' => ['Loyalty & referrals', 'الولاء والإحالات', 'Points, tiers, referrals and reviews that bring clients back.', 'نقاط ومستويات وإحالات وتقييمات تعيد العملاء.', 4900],
         ];
 
@@ -51,8 +52,8 @@ class PlatformSeeder extends Seeder
 
         $plans = [
             ['essential', 'Essential', 'أساسي', 'For a single, beautifully-run salon.', 'لصالون واحد يُدار بأناقة.', 1, 6, ['website', 'booking'], 29900, 14900, 0, false],
-            ['signature', 'Signature', 'سيغنتشر', 'Everything a growing salon needs.', 'كل ما يحتاجه صالون في نمو.', 2, 15, ['website', 'booking', 'pos', 'loyalty'], 59900, 19900, 200, true],
-            ['maison', 'Maison', 'ميزون', 'For multi-branch beauty houses.', 'لدور التجميل متعددة الفروع.', 5, 60, ['website', 'booking', 'pos', 'loyalty', 'shop', 'marketing', 'ai_studio'], 129900, 24900, 1000, false],
+            ['signature', 'Signature', 'سيغنتشر', 'Everything a growing salon needs.', 'كل ما يحتاجه صالون في نمو.', 2, 15, ['website', 'booking', 'pos', 'loyalty', 'stamp_cards'], 59900, 19900, 200, true],
+            ['maison', 'Maison', 'ميزون', 'For multi-branch beauty houses.', 'لدور التجميل متعددة الفروع.', 5, 60, ['website', 'booking', 'pos', 'loyalty', 'stamp_cards', 'shop', 'marketing', 'ai_studio'], 129900, 24900, 1000, false],
         ];
         foreach ($plans as $i => [$slug, $en, $ar, $tagEn, $tagAr, $branches, $staff, $mods, $price, $extra, $credits, $featured]) {
             Plan::updateOrCreate(['slug' => $slug], [

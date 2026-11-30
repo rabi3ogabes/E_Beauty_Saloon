@@ -25,6 +25,10 @@ use App\Domain\POS\Support\BookingTicket;
 use App\Domain\POS\Support\PosApprovals;
 use App\Domain\POS\Support\SellableRegistry;
 use App\Domain\POS\Support\TicketCalculator;
+use App\Domain\StampCards\Actions\StampLedger;
+use App\Domain\StampCards\Models\StampCard;
+use App\Domain\StampCards\Models\StampEvent;
+use App\Domain\StampCards\Models\StampReward;
 use App\Domain\Team\Models\Staff;
 use App\Support\Exceptions\DomainException;
 use App\Support\Money\Money;
@@ -805,6 +809,49 @@ class Terminal extends Page
             })->all(),
             'notes' => $this->notes ?: null,
         ];
+    }
+
+    // ─────────────────────────── Stamp cards ───────────────────────────
+
+    /** The client's stamp cards with their ready rewards (module stamp_cards). */
+    #[Computed]
+    public function stampCards(): Collection
+    {
+        if (! $this->clientId || ! tenant()?->hasModule('stamp_cards')) {
+            return collect();
+        }
+
+        return StampCard::with(['program', 'rewards' => fn ($q) => $q->where('status', 'available')->where(fn ($w) => $w->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderBy('id')])
+            ->where('client_id', $this->clientId)->get()->filter(fn ($c) => $c->program)->values();
+    }
+
+    public function redeemStampReward(int $rewardId): void
+    {
+        $reward = StampReward::with('card')->findOrFail($rewardId);
+        abort_unless($reward->card && (int) $reward->card->client_id === (int) $this->clientId, 403);
+        try {
+            app(StampLedger::class)->redeem($reward, auth()->user(), $this->branch?->id);
+        } catch (DomainException $e) {
+            $this->notifyError($e->getMessage());
+
+            return;
+        }
+        unset($this->stampCards);
+        Notification::make()->success()->title(__('pos.stamps.redeemed', ['reward' => $reward->getTranslation('label', app()->getLocale(), false) ?: $reward->getTranslation('label', 'en', false)]))
+            ->body(__('pos.stamps.redeemed_hint'))->send();
+    }
+
+    /** What the last sale earned: stamps and rewards, for the receipt screen. */
+    #[Computed]
+    public function saleStamps(): Collection
+    {
+        if (! $this->lastSaleId || ! tenant()?->hasModule('stamp_cards')) {
+            return collect();
+        }
+
+        return StampEvent::with('card.program')
+            ->where('reference_type', (new Sale)->getMorphClass())->where('reference_id', $this->lastSaleId)
+            ->where('type', 'stamp')->get()->filter(fn ($e) => $e->card?->program);
     }
 
     #[Computed]

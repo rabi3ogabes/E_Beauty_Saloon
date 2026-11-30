@@ -46,6 +46,7 @@ return [
         'ai_studio' => ['icon' => 'heroicon-o-sparkles', 'pricing_mode' => 'per_account'],
         'website' => ['icon' => 'heroicon-o-globe-alt', 'pricing_mode' => 'per_account'],
         'loyalty' => ['icon' => 'heroicon-o-gift', 'pricing_mode' => 'per_account'],
+        'stamp_cards' => ['icon' => 'heroicon-o-ticket', 'pricing_mode' => 'per_account'],
     ],
 
     'domains' => [
