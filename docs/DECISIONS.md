@@ -161,3 +161,8 @@ Append-only log. Newest last.
   signed with the Pass Type ID certificate + WWDR (detached PKCS#7), PassKit web service on each salon's domain at
   `/wallet/v1` (CSRF-exempt, authenticated by the pass token), APNs push on change; Google Wallet save-JWT (class per
   program, object per card) and PATCH updates via service-account OAuth. Design edits refresh every installed card.
+- **Manual payment from the services panel** (2026-11-30): "Add & mark as paid" (or "Mark as paid" on a service
+  awaiting its invoice) issues the prorated invoice and settles it at once through `MarkInvoicePaid` with the method
+  (bank transfer, cash, card, cheque, other), a reference (required except cash), an optional note, and the admin as
+  `approved_by`. The note is kept on the payment payload and the invoice notes; the proration item is tagged with
+  `added_module` so the panel shows the payment record on the right service, linked to the invoice.

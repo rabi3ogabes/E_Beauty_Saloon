@@ -2,6 +2,8 @@
 
 require_once __DIR__.'/../Pos/PosTestHelpers.php';
 
+use App\Domain\Billing\Models\Invoice;
+use App\Domain\Billing\Models\PlatformPayment;
 use App\Domain\CRM\Models\Client;
 use App\Domain\POS\Actions\CompleteSale;
 use App\Domain\POS\Actions\RefundSale;
@@ -157,6 +159,42 @@ it('lets the platform admin add the service for free and remove it', function ()
     Livewire::test(TenantServicesPanel::class, ['tenantId' => $tenant->id])->call('remove', 'stamp_cards');
     Feature::flushCache();
     expect($tenant->fresh()->hasModule('stamp_cards'))->toBeFalse();
+});
+
+it('adds a service paid outside the platform and keeps the payment on record', function () {
+    $tenant = createTenant('essential');
+    $this->actingAs(platformAdmin());
+    Filament::setCurrentPanel('admin');
+
+    Livewire::test(TenantServicesPanel::class, ['tenantId' => $tenant->id])
+        ->call('ask', 'stamp_cards', 'add')->call('startPaying')
+        ->set('payMethod', 'bank_transfer')->set('payReference', '')->call('addPaid', 'stamp_cards')->assertHasErrors('payReference')
+        ->set('payReference', 'TRX-88231')->set('payNote', 'Paid at the office')->call('addPaid', 'stamp_cards')->assertHasNoErrors()
+        ->assertSee('TRX-88231')->assertSee('Paid at the office');
+
+    Feature::flushCache();
+    expect($tenant->fresh()->hasModule('stamp_cards'))->toBeTrue();
+    $invoice = Invoice::where('tenant_id', $tenant->id)->where('type', 'proration')->latest('id')->firstOrFail();
+    $payment = PlatformPayment::where('invoice_id', $invoice->id)->firstOrFail();
+    expect($invoice->status->value)->toBe('paid')->and($invoice->notes)->toContain('Paid at the office')
+        ->and($payment->gateway)->toBe('bank_transfer')->and($payment->reference)->toBe('TRX-88231')
+        ->and($payment->approved_by)->toBe(platformAdmin()->id)->and($payment->payload['module'])->toBe('stamp_cards');
+});
+
+it('marks a service waiting for its invoice as paid', function () {
+    $tenant = createTenant('essential');
+    $this->actingAs(platformAdmin());
+    Filament::setCurrentPanel('admin');
+
+    $panel = Livewire::test(TenantServicesPanel::class, ['tenantId' => $tenant->id])->call('add', 'stamp_cards')
+        ->assertSee(__('admin.services.mark_paid'));
+    Feature::flushCache();
+    expect($tenant->fresh()->hasModule('stamp_cards'))->toBeFalse();
+
+    $panel->call('ask', 'stamp_cards', 'pay')->set('payMethod', 'cash')->call('markPaid', 'stamp_cards')->assertHasNoErrors();
+    Feature::flushCache();
+    expect($tenant->fresh()->hasModule('stamp_cards'))->toBeTrue()
+        ->and(PlatformPayment::where('tenant_id', $tenant->id)->where('gateway', 'cash')->exists())->toBeTrue();
 });
 
 it('keeps the admin services panel away from salon users', function () {

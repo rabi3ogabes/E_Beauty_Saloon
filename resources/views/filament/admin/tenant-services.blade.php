@@ -42,6 +42,18 @@
                                 @endswitch
                             </div>
                             <p class="mt-1 text-sm text-gray-500">{{ $m['description'] }}</p>
+                            @if ($m['paid'])
+                                <a href="{{ $m['paid']['url'] }}" class="mt-2 flex items-start gap-2 rounded-lg bg-success-50 px-3 py-2 text-xs text-success-700 transition hover:bg-success-100 dark:bg-success-500/10 dark:text-success-400" data-paid-record="{{ $m['key'] }}">
+                                    <x-filament::icon icon="heroicon-m-check-badge" class="mt-px size-4 shrink-0" />
+                                    <span class="min-w-0">
+                                        <span class="font-medium">{{ __('admin.services.paid_record', ['amount' => $m['paid']['amount'], 'date' => $m['paid']['date']]) }}</span>
+                                        <span class="block text-success-700/80 dark:text-success-400/80">
+                                            {{ $m['paid']['method'] ? __('admin.services.methods.'.$m['paid']['method']) : '' }}@if ($m['paid']['reference']) · <span dir="ltr">{{ $m['paid']['reference'] }}</span>@endif · <span dir="ltr">{{ $m['paid']['number'] }}</span>@if ($m['paid']['by']) · {{ __('admin.services.recorded_by', ['name' => $m['paid']['by']]) }}@endif
+                                        </span>
+                                        @if ($m['paid']['note'])<span class="mt-0.5 block italic text-success-700/80 dark:text-success-400/80">“{{ $m['paid']['note'] }}”</span>@endif
+                                    </span>
+                                </a>
+                            @endif
                             @if ($m['monthly'] !== null && $m['status'] !== 'included')
                                 <p class="mt-1 text-xs text-gray-400">
                                     <span @class(['line-through' => $m['status'] === 'complimentary'])>{{ __('admin.services.price', ['amount' => money($m['monthly'], $tenant->currency)]) }}@if ($m['perBranch']) · {{ __('admin.services.per_branch') }}@endif</span>
@@ -53,6 +65,8 @@
                             <div class="flex shrink-0 items-center gap-2">
                                 @if ($m['status'] === 'off')
                                     <x-filament::button size="sm" icon="heroicon-m-plus" wire:click="ask('{{ $m['key'] }}', 'add')">{{ __('admin.services.add') }}</x-filament::button>
+                                @elseif ($m['status'] === 'pending')
+                                    <x-filament::button size="sm" color="success" icon="heroicon-m-banknotes" wire:click="ask('{{ $m['key'] }}', 'pay')">{{ __('admin.services.mark_paid') }}</x-filament::button>
                                 @elseif (in_array($m['status'], ['addon', 'complimentary'], true))
                                     <x-filament::button size="sm" color="gray" outlined icon="heroicon-m-minus" wire:click="ask('{{ $m['key'] }}', 'remove')">{{ __('admin.services.remove') }}</x-filament::button>
                                 @endif
@@ -64,18 +78,28 @@
                     @if ($confirm && $confirm['key'] === $m['key'])
                         <div class="mt-3 rounded-xl border border-primary-200 bg-primary-50/60 p-3 dark:border-primary-500/20 dark:bg-primary-500/5" wire:key="confirm-{{ $m['key'] }}">
                             @if ($confirm['action'] === 'add')
-                                <p class="text-sm text-gray-700 dark:text-gray-200">
+                                <p @class(['text-sm text-gray-700 dark:text-gray-200', 'hidden' => $paying])>
                                     {{ $preview !== null && $preview > 0
                                         ? __('admin.services.confirm_add_invoice', ['amount' => money($preview, $tenant->currency)])
                                         : __('admin.services.confirm_add_now') }}
                                 </p>
-                                <div class="mt-3 flex flex-wrap gap-2">
-                                    <x-filament::button size="sm" wire:click="add('{{ $m['key'] }}')" wire:loading.attr="disabled">
-                                        {{ $preview !== null && $preview > 0 ? __('admin.services.add_invoice') : __('admin.services.add') }}
-                                    </x-filament::button>
-                                    <x-filament::button size="sm" color="info" outlined wire:click="add('{{ $m['key'] }}', true)" wire:loading.attr="disabled">{{ __('admin.services.add_free') }}</x-filament::button>
-                                    <x-filament::button size="sm" color="gray" wire:click="cancel">{{ __('admin.services.cancel') }}</x-filament::button>
-                                </div>
+                                @if ($paying)
+                                    @include('filament.admin.tenant-services-payment', ['action' => "addPaid('".$m['key']."')", 'amount' => $preview])
+                                @else
+                                    <div class="mt-3 flex flex-wrap gap-2">
+                                        <x-filament::button size="sm" wire:click="add('{{ $m['key'] }}')" wire:loading.attr="disabled">
+                                            {{ $preview !== null && $preview > 0 ? __('admin.services.add_invoice') : __('admin.services.add') }}
+                                        </x-filament::button>
+                                        @if ($preview !== null && $preview > 0)
+                                            <x-filament::button size="sm" color="success" outlined icon="heroicon-m-banknotes" wire:click="startPaying">{{ __('admin.services.add_paid') }}</x-filament::button>
+                                        @endif
+                                        <x-filament::button size="sm" color="info" outlined wire:click="add('{{ $m['key'] }}', true)" wire:loading.attr="disabled">{{ __('admin.services.add_free') }}</x-filament::button>
+                                        <x-filament::button size="sm" color="gray" wire:click="cancel">{{ __('admin.services.cancel') }}</x-filament::button>
+                                    </div>
+                                @endif
+                            @elseif ($confirm['action'] === 'pay')
+                                <p class="text-sm text-gray-700 dark:text-gray-200">{{ __('admin.services.confirm_pay', ['number' => $m['invoice']]) }}</p>
+                                @include('filament.admin.tenant-services-payment', ['action' => "markPaid('".$m['key']."')", 'amount' => null])
                             @else
                                 <p class="text-sm text-gray-700 dark:text-gray-200">{{ __('admin.services.confirm_remove', ['module' => $m['name']]) }}</p>
                                 <div class="mt-3 flex flex-wrap gap-2">

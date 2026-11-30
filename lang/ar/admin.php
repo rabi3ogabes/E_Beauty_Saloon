@@ -23,6 +23,13 @@ return [
         'added' => 'تم تفعيل :module.', 'added_free' => 'تم تفعيل :module مجاناً.', 'added_invoiced' => 'ستُفعّل :module عند دفع الفاتورة :number.',
         'removed' => 'تم إيقاف :module.', 'included_cannot_remove' => 'هذه الخدمة ضمن الباقة. غيّر الباقة لإزالتها.',
         'free' => 'مجانية لهذا الصالون', 'stamp_meta' => ':stamps ختماً · :cards بطاقة صادرة', 'stamp_empty' => 'لم تُصمَّم بطاقة أختام بعد.', 'stamp_create' => 'صمّم بطاقة أختام', 'paused' => 'متوقفة',
+        'add_paid' => 'إضافة وتسجيل الدفع', 'mark_paid' => 'تسجيل الدفع', 'confirm_paid' => 'تأكيد الدفع والتفعيل',
+        'confirm_pay' => 'سجّل دفع الفاتورة :number. تُفعَّل الخدمة فورًا.',
+        'pay_amount' => 'المبلغ المستلم: :amount', 'pay_method' => 'طريقة الدفع', 'pay_reference' => 'مرجع الدفع', 'pay_reference_hint' => 'رقم التحويل، رقم الإيصال …',
+        'pay_note' => 'ملاحظة', 'pay_note_hint' => 'مثال: دُفع في المكتب لأحمد', 'optional' => 'اختياري',
+        'methods' => ['bank_transfer' => 'تحويل بنكي', 'cash' => 'نقدًا', 'card' => 'بطاقة', 'cheque' => 'شيك', 'other' => 'أخرى'],
+        'added_paid' => 'تم تفعيل :module وتسجيل الدفع.', 'paid_body' => 'تم تسجيل الفاتورة :number كمدفوعة (:amount).',
+        'paid_record' => 'مدفوع :amount · :date', 'recorded_by' => 'بواسطة :name',
     ],
     'tenant' => [
         'label' => 'صالون', 'plural' => 'الصالونات', 'new' => 'صالون جديد', 'trials_badge' => 'صالونات في التجربة',

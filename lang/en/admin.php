@@ -23,6 +23,13 @@ return [
         'added' => ':module is now active.', 'added_free' => ':module is active, free of charge.', 'added_invoiced' => ':module will switch on when invoice :number is paid.',
         'removed' => ':module has been turned off.', 'included_cannot_remove' => 'This service is part of the plan. Change the plan to remove it.',
         'free' => 'Free for this salon', 'stamp_meta' => ':stamps stamps · :cards cards issued', 'stamp_empty' => 'No stamp card designed yet.', 'stamp_create' => 'Design a stamp card', 'paused' => 'Paused',
+        'add_paid' => 'Add & mark as paid', 'mark_paid' => 'Mark as paid', 'confirm_paid' => 'Confirm payment & activate',
+        'confirm_pay' => 'Record the payment for invoice :number. The service switches on immediately.',
+        'pay_amount' => 'Amount received: :amount', 'pay_method' => 'Paid by', 'pay_reference' => 'Payment reference', 'pay_reference_hint' => 'Transfer no., receipt no. …',
+        'pay_note' => 'Note', 'pay_note_hint' => 'e.g. Paid at the office to Ahmed', 'optional' => 'optional',
+        'methods' => ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash', 'card' => 'Card', 'cheque' => 'Cheque', 'other' => 'Other'],
+        'added_paid' => ':module is active: payment recorded.', 'paid_body' => 'Invoice :number marked paid (:amount).',
+        'paid_record' => 'Paid :amount · :date', 'recorded_by' => 'by :name',
     ],
     'tenant' => [
         'label' => 'Salon', 'plural' => 'Salons', 'new' => 'New salon', 'trials_badge' => 'Salons on trial',
