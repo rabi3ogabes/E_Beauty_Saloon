@@ -9,6 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // A failed earlier run (MySQL DDL is not transactional) may have left empty tables behind: this migration was
+        // never recorded, so anything here is from that attempt and safe to drop.
+        Schema::disableForeignKeyConstraints();
+        foreach (['wallet_settings', 'wallet_registrations', 'stamp_rewards', 'stamp_events', 'stamp_cards', 'stamp_programs'] as $t) {
+            Schema::dropIfExists($t);
+        }
+        Schema::enableForeignKeyConstraints();
+
         // A salon's stamp card programme ("Nails card: 10 stamps = free manicure"). Design + rules as JSON.
         Schema::create('stamp_programs', function (Blueprint $table) {
             $table->id();
@@ -95,7 +103,7 @@ return new class extends Migration
             $table->string('pass_type_id', 128);
             $table->string('serial', 64)->index();
             $table->timestamps();
-            $table->unique(['device_library_id', 'pass_type_id', 'serial']);
+            $table->unique(['device_library_id', 'pass_type_id', 'serial'], 'wallet_reg_device_pass_serial_unique'); // MySQL: names ≤ 64 chars
         });
 
         // Platform-wide wallet credentials (one row), secrets encrypted by the model casts.
